@@ -20,7 +20,7 @@ All patient data is synthetic. Do not use this app with real health information.
 4. **Success looks like this:** the Little Chart page shows "Ossie Rodriguez" and a list of allergies that includes "Allergy to peanuts".
 5. **Try this:** under **Share this card**, untick **Vaccines received** and click **Create QR code**. Scan the code, or copy the link into a new tab. The shared card opens in a viewer without the vaccine records.
 
-To view a different child, open `launch/launch.html`, click **Browse patients** and allow the pop-up.
+To view a different child, open [the patient picker](https://niralisolanki.github.io/Smart-App/choose-patient.html), click **Browse patients** and allow the pop-up.
 
 ## Requirement 1: Working app and clear purpose
 
@@ -135,6 +135,6 @@ A server can grant fewer scopes than the app requests. If it refuses a request f
 | --- | --- |
 | `launch.html` | Starts sign-in with the demo child |
 | `index.html` | Completes sign-in, shows the card, creates the QR code |
-| `launch/launch.html` | Optional page for choosing another sandbox patient |
+| `choose-patient.html` | Optional page for choosing another sandbox patient |
 
 Built from the [Smart-App starter](https://github.com/samoanGuy7/Smart-App).
