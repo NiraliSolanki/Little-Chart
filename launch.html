@@ -3,48 +3,93 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Sign in | Little Chart</title>
+  <title>Choose a child | Little Chart</title>
   <script src="https://cdn.jsdelivr.net/npm/fhirclient@3.0.1/bundle/fhir-client.js"></script>
+  <style>
+    body { font-family: system-ui, sans-serif; margin: 2rem auto; max-width: 42rem; line-height: 1.5; padding: 0 1rem; color: #1c2430; }
+    h1 { margin-bottom: 0.2rem; }
+    h2 { font-size: 1.15rem; }
+    .muted { color: #444; }
+    .error { color: #8a1f1f; }
+    .child { display: block; width: 100%; font: inherit; text-align: left; color: inherit; background: #fff; border: 1px solid #b9c3cf; border-radius: 8px; padding: 1rem; margin-top: 0.75rem; cursor: pointer; }
+    .child:hover, .child:focus { background: #f2f5f8; }
+    .child strong { display: block; font-size: 1.1rem; }
+  </style>
 </head>
 <body>
   <main>
-    <h1>Starting patient sign-in…</h1>
-    <p>You are leaving this page for the SMART sandbox. Sign in there as the patient, then the sandbox sends you back here.</p>
-    <p id="error"></p>
+    <h1>Little Chart</h1>
+    <p class="muted">Your child's key health information, ready to share with a school, daycare or caregiver.</p>
+    <h2>Whose card do you want to open?</h2>
+    <div id="children"></div>
+    <p id="status" role="status"></p>
+    <p id="error" class="error" role="alert"></p>
+    <p class="muted">Demo family: both children are synthetic (made-up) sandbox patients.</p>
   </main>
   <script>
-    // Patient standalone against the SMART Health IT R4 sandbox.
-    // The sandbox reads the "/sim/..." segment and shows a patient login
-    // because the launch type is patient-standalone (the 3 below).
-    // A different iss on the query string wins, so the SMART Launcher can
-    // still start this same page.
-    // Demo child: Ossie Rodriguez, a synthetic (made-up) sandbox patient.
-    var demoChildId = "523ce6ff-60bd-4d69-a8b4-9770f0e8e9f7";
-    var launchOptions = [
-      3, demoChildId, "", "AUTO",
-      0, 0, 0,
-      "", "", "", "", "", "", "",
-      0, 1, ""
+    // The demo family. In a real system, this list would come from the
+    // health record that says which children a parent may see.
+    var children = [
+      { id: "523ce6ff-60bd-4d69-a8b4-9770f0e8e9f7", name: "Ossie Rodriguez", born: "2014-12-07" },
+      { id: "272539c2-e516-4f16-8f47-573923bf9924", name: "Jorge Brekke", born: "2012-11-11" }
     ];
 
-    var sandboxIss = "https://launch.smarthealthit.org/v/r4/sim/"
-      + btoa(JSON.stringify(launchOptions)).replace(/=+$/g, "").replace(/\+/g, "-").replace(/\//g, "_")
-      + "/fhir";
+    // Makes one button for each child. Clicking it starts sign-in for that child.
+    children.forEach(function (child) {
+      var button = document.createElement("button");
+      button.type = "button";
+      button.className = "child";
+      var name = document.createElement("strong");
+      name.textContent = child.name;
+      button.appendChild(name);
+      button.appendChild(document.createTextNode("Born: " + child.born));
+      button.addEventListener("click", function () { signIn(child); });
+      document.getElementById("children").appendChild(button);
+    });
 
-    // authorize() redirects the browser. Code after it does not run
-    // unless the sandbox cannot be reached.
-    FHIR.oauth2.authorize({
-      // Public client. The sandbox does not require a registered secret.
-      clientId: "my_web_app",
-      // launch/patient asks the sandbox to pick the patient during sign-in.
-      scope: "launch/patient openid fhirUser patient/Patient.read patient/AllergyIntolerance.read patient/Condition.read patient/MedicationRequest.read patient/Immunization.read",
-      // Must be this app's index.html. fhir-client turns the relative URL
-      // into the full GitHub Pages URL before sending it.
-      redirectUri: "index.html",
-      iss: sandboxIss
-    }).catch(function (error) {
-      document.querySelector("h1").textContent = "Could not start sign-in";
-      document.getElementById("error").textContent = error.message || String(error);
+    function signIn(child) {
+      setBusy(true);
+      document.getElementById("error").textContent = "";
+      document.getElementById("status").textContent = "Opening sign-in for " + child.name + "…";
+
+      // Settings for the SMART Health IT sandbox. The 3 means a standalone
+      // patient launch. The child's id tells the sandbox whose record to open.
+      var launchOptions = [
+        3, child.id, "", "AUTO",
+        0, 0, 0,
+        "", "", "", "", "", "", "",
+        0, 1, ""
+      ];
+
+      // The FHIR server's address, with the settings above encoded in it.
+      var sandboxIss = "https://launch.smarthealthit.org/v/r4/sim/"
+        + btoa(JSON.stringify(launchOptions)).replace(/=+$/g, "").replace(/\+/g, "-").replace(/\//g, "_")
+        + "/fhir";
+
+      // authorize() sends the browser to the sandbox to sign in.
+      FHIR.oauth2.authorize({
+        // The app's public name. It is not a secret.
+        clientId: "my_web_app",
+        // What the app asks permission to read. launch/patient asks for the child's id.
+        scope: "launch/patient openid fhirUser patient/Patient.read patient/AllergyIntolerance.read patient/Condition.read patient/MedicationRequest.read patient/Immunization.read",
+        // Where the browser returns after sign-in.
+        redirectUri: "index.html",
+        iss: sandboxIss
+      }).catch(function (error) {
+        setBusy(false);
+        document.getElementById("status").textContent = "";
+        document.getElementById("error").textContent = "Sign-in could not start. " + (error.message || String(error));
+      });
+    }
+
+    function setBusy(busy) {
+      document.querySelectorAll(".child").forEach(function (button) { button.disabled = busy; });
+    }
+
+    // Makes the buttons work again if the user presses Back from the sign-in page.
+    window.addEventListener("pageshow", function () {
+      setBusy(false);
+      document.getElementById("status").textContent = "";
     });
   </script>
 </body>
