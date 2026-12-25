@@ -2,8 +2,8 @@
 
 Little Chart is a patient-facing SMART on FHIR app. A parent signs in, sees their child's allergies, current medications, vaccines and conditions on one page, chooses what to share, and creates a QR code for a school, daycare or caregiver.
 
-- **App (start here):** https://niralisolanki.github.io/Smart-App/launch.html
-- **Source code:** https://github.com/NiraliSolanki/Smart-App
+- **App (start here):** https://niralisolanki.github.io/Little-Chart/launch.html
+- **Source code:** https://github.com/NiraliSolanki/Little-Chart
 - **Demo video:** ADD-YOUR-YOUTUBE-LINK
 
 All patient data is synthetic. Do not use this app with real health information.
