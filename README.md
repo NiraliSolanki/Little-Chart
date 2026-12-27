@@ -1,6 +1,6 @@
 # Little Chart: a child health card for parents
 
-Little Chart is a patient-facing SMART on FHIR app. A parent chooses a child, signs in, sees that child's allergies, current medications, vaccines and conditions on one page, chooses who the card is for and what to share, previews it, and creates a QR code that expires.
+Little Chart is a patient-facing SMART on FHIR app. A parent signs in, chooses a child, sees that child's allergies, current medications, vaccines and conditions on one page, chooses who the card is for and what to share, previews it, and creates a QR code that expires.
 
 - **App (start here):** https://niralisolanki.github.io/Little-Chart/launch.html
 - **Source code:** https://github.com/NiraliSolanki/Little-Chart
@@ -14,14 +14,14 @@ All patient data is synthetic. Do not use this app with real health information.
 - **Launch mode:** patient standalone launch
 - **Settings to enter:** none. The app already contains the public settings it needs.
 
-1. Open the `launch.html` link above and choose **Ossie Rodriguez**. The sandbox's **Patient Login** page appears.
-2. Check that **Ossie Rodriguez** is selected. Leave the password as it is, since the sandbox accepts any password.
-3. Click **Login**, then **Approve** if an approval page appears.
+1. Open the `launch.html` link above and click **Sign in as Demo Parent**. This is a demo step, so there is no password.
+2. Choose **Ossie Rodriguez**. The sandbox's **Authorize App Launch** page appears.
+3. Click **Approve**.
 4. **Success looks like this:** the Little Chart page shows "Ossie Rodriguez" and a list of allergies that includes "Allergy to peanuts".
 5. **Try this:** under **Share this card**, choose **Babysitter** and notice that the suggested sections change. Type the passcode `demo1234`, click **Preview card**, then **Create QR code**. Copy the link into a new tab and enter the passcode. The shared card opens and shows that vaccines were not shared.
 6. Go back to Little Chart, click **Cancel this link**, and reload the shared card. It should no longer open.
 
-To see the second child, click **Switch child**, choose **Jorge Brekke** and sign in again.
+To see the second child, click **Switch child**, choose **Jorge Brekke** and click **Approve**.
 
 To view any other sandbox patient, open [the patient picker](https://niralisolanki.github.io/Little-Chart/choose-patient.html), click **Browse patients** and allow the pop-up.
 
@@ -31,13 +31,13 @@ To view any other sandbox patient, open [the patient picker](https://niralisolan
 
 **Problem:** parents rewrite the same allergy, medication and vaccine details for each school, daycare, camp and babysitter.
 
-**What the user can do:** choose between their children, see the key information in one place, get suggested sections for a school, babysitter or camp, change them, preview the card, and share it with a QR code that expires and can have a passcode.
+**What the user can do:** sign in, choose between their children, see the key information in one place, get suggested sections for a school, babysitter or camp, change them, preview the card, and share it with a QR code that expires and can have a passcode.
 
 **What changed from the starter app:**
 
 | Starter app | Little Chart |
 | --- | --- |
-| Starts sign-in straight away, and the user picks from the sandbox's patient list | Parent chooses between their children first, and can switch from the card |
+| Goes straight to the sandbox login, where the user picks from its patient list | Parent signs in (demo step), chooses between their children, and can switch from the card |
 | Always shares the whole summary | Suggests sections for a school, babysitter or camp, and the parent decides |
 | Shares the complete records, including any address and identifiers in the Patient record | Shares only listed fields: for the Patient record, name, birth date and gender |
 | Creates the link with no preview | Shows a preview made from the same document that will be shared |
@@ -51,7 +51,7 @@ To view any other sandbox patient, open [the patient picker](https://niralisolan
 
 ## Requirement 2: FHIR data retrieval and use
 
-The app reads from the SMART Health IT R4 sandbox. `{id}` is the patient id that the sandbox returns after sign-in.
+The app reads from the SMART Health IT R4 sandbox. `{id}` is the patient id that the sandbox returns after approval.
 
 | Resource | Request | Use |
 | --- | --- | --- |
@@ -71,9 +71,9 @@ Library: [fhirclient.js 3.0.1](https://docs.smarthealthit.org/client-js/)
 
 | Component | In this app |
 | --- | --- |
-| Launch type | Standalone. The user starts at `launch.html`, not inside an EHR. The server address is set in the code. The parent chooses a child, and `launch.html` puts that child's id in the sandbox's launch options. After sign-in, the sandbox returns the id with the access token, and `index.html` uses that returned id. |
+| Launch type | Standalone. The user starts at `launch.html`, not inside an EHR. The server address is set in the code. The parent chooses a child, and `launch.html` puts that child's id in the sandbox's launch options. The options also tell the sandbox to act as if the parent has already logged in, so it shows only its approval page. After approval, the sandbox returns the id with the access token, and `index.html` uses that returned id. |
 | FHIR server base URL (`iss`) | `https://launch.smarthealthit.org/v/r4/sim/{launch options}/fhir`. The library uses it to find the server's SMART configuration, which lists the authorization and token addresses. |
-| Client ID | `my_web_app`. It identifies the app and is public. A client secret proves an app's identity, and this app has none. An access token is temporary permission to read data, issued after sign-in. |
+| Client ID | `my_web_app`. It identifies the app and is public. A client secret proves an app's identity, and this app has none. An access token is temporary permission to read data, issued after approval. |
 | Scopes | See the next table. |
 | Redirect URI | `index.html`. The browser returns here after authorization. It must match the registered address, so that the code is not sent to another site. (This sandbox accepts any address; a real server would require registration.) |
 | Starting authorization | `FHIR.oauth2.authorize()` in `launch.html` sends the browser to the authorization server. |
@@ -93,10 +93,10 @@ A server can grant fewer scopes than the app requests. If it refuses a request f
 
 **The flow, in order:**
 
-1. The parent chooses a child. `launch.html` calls `authorize()`, and the browser goes to the sandbox.
-2. The user signs in and approves access.
+1. The parent clicks the demo sign-in and chooses a child. The demo sign-in only controls which step the page shows. It does not give access to any data. `launch.html` calls `authorize()`, and the browser goes to the sandbox.
+2. The parent approves access to that child's record.
 3. The sandbox returns the browser to `index.html` with a short-lived authorization code.
-4. `ready()` sends that code to the token address. It also sends a PKCE verifier, which proves that the same browser started the sign-in.
+4. `ready()` sends that code to the token address. It also sends a PKCE verifier, which proves that the same browser started the request.
 5. The sandbox returns an access token and the patient's id.
 6. The library adds the token to each FHIR request.
 
@@ -116,7 +116,7 @@ A server can grant fewer scopes than the app requests. If it refuses a request f
 - **Secrets:** the app has no client secret or password. Access tokens stay in the browser's session storage. They are not in this repository, the shared card or the video.
 - **Read-only:** the app cannot change a health record.
 - **AI use:** AI tools helped write the code and this README.
-- **Implementation limitations:** the app works with one sandbox. The two demo children are listed in the code and are not related in the sandbox data. A real version would get the list from the health record, after checking which children the parent may see. Each sign-in opens one child's record, so switching children means signing in again. It has not been tested with real parents or checked by a clinician. The shared card follows the structure of an International Patient Summary, but it has not been validated against the full specification. It is not suitable for emergencies.
+- **Implementation limitations:** the app works with one sandbox. The parent sign-in is a demo and checks no password. In a real system, the parent would sign in with the health organization, not with this app. The two demo children are listed in the code and are not related in the sandbox data. A real version would get the list from the health record, after checking which children the parent may see. Each approval opens one child's record, so switching children means approving access again. It has not been tested with real parents or checked by a clinician. The shared card follows the structure of an International Patient Summary, but it has not been validated against the full specification. It is not suitable for emergencies.
 
 ## Requirement 6: "Kill the Clipboard" feature
 
@@ -144,7 +144,7 @@ A server can grant fewer scopes than the app requests. If it refuses a request f
 
 | File | Purpose |
 | --- | --- |
-| `launch.html` | Lets the parent choose a child, then starts sign-in |
+| `launch.html` | Demo parent sign-in and child choice, then starts SMART authorization |
 | `index.html` | Completes sign-in, shows the card, preview and QR code |
 | `choose-patient.html` | Optional page for choosing another sandbox patient |
 

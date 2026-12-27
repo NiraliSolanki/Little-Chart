@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Choose a child | Little Chart</title>
+  <title>Sign in | Little Chart</title>
   <script src="https://cdn.jsdelivr.net/npm/fhirclient@3.0.1/bundle/fhir-client.js"></script>
   <style>
     body { font-family: system-ui, sans-serif; margin: 2rem auto; max-width: 42rem; line-height: 1.5; padding: 0 1rem; color: #1c2430; }
@@ -13,6 +13,8 @@
     .error { color: #8a1f1f; }
     .child { display: block; width: 100%; font: inherit; text-align: left; color: inherit; background: #fff; border: 1px solid #b9c3cf; border-radius: 8px; padding: 1rem; margin-top: 0.75rem; cursor: pointer; }
     .child:hover, .child:focus { background: #f2f5f8; }
+    .primary { font: inherit; padding: 0.6rem 1.1rem; cursor: pointer; }
+    [hidden] { display: none !important; }
     .child strong { display: block; font-size: 1.1rem; }
   </style>
 </head>
@@ -20,21 +22,52 @@
   <main>
     <h1>Little Chart</h1>
     <p class="muted">Your child's key health information, ready to share with a school, daycare or caregiver.</p>
-    <h2>Whose card do you want to open?</h2>
-    <div id="children"></div>
+
+    <section id="parent-step">
+      <h2>Parent sign-in</h2>
+      <p>Sign in to see your children's cards.</p>
+      <p><button id="parent-sign-in" class="primary" type="button">Sign in as Demo Parent</button></p>
+      <p class="muted">This is a demo sign-in. There is no real account, and no password is checked.</p>
+    </section>
+
+    <section id="child-step" hidden>
+      <p class="muted">Signed in as Demo Parent. <a href="./launch.html" id="parent-sign-out">Sign out</a></p>
+      <h2 id="child-title" tabindex="-1">Whose card do you want to open?</h2>
+      <div id="children"></div>
+    </section>
+
     <p id="status" role="status"></p>
     <p id="error" class="error" role="alert"></p>
     <p class="muted">Demo family: both children are synthetic (made-up) sandbox patients.</p>
   </main>
   <script>
-    // The demo family. In a real system, this list would come from the
+    // STEP A: the demo parent sign-in. It only remembers that the button was
+    // clicked, so the page knows which step to show. It does not protect any data.
+    // The SMART authorization in openCard() is what gives access to the record.
+    function showStep() {
+      var signedIn = sessionStorage.getItem("demoParent") === "yes";
+      document.getElementById("parent-step").hidden = signedIn;
+      document.getElementById("child-step").hidden = !signedIn;
+    }
+
+    document.getElementById("parent-sign-in").addEventListener("click", function () {
+      sessionStorage.setItem("demoParent", "yes");
+      showStep();
+      document.getElementById("child-title").focus();
+    });
+
+    document.getElementById("parent-sign-out").addEventListener("click", function () {
+      sessionStorage.clear();
+    });
+
+    // STEP B: choose a child. The demo family. In a real system, this list would come from the
     // health record that says which children a parent may see.
     var children = [
       { id: "523ce6ff-60bd-4d69-a8b4-9770f0e8e9f7", name: "Ossie Rodriguez", born: "2014-12-07" },
       { id: "272539c2-e516-4f16-8f47-573923bf9924", name: "Jorge Brekke", born: "2012-11-11" }
     ];
 
-    // Makes one button for each child. Clicking it starts sign-in for that child.
+    // Makes one button for each child. Clicking it asks for access to that child's record.
     children.forEach(function (child) {
       var button = document.createElement("button");
       button.type = "button";
@@ -43,20 +76,23 @@
       name.textContent = child.name;
       button.appendChild(name);
       button.appendChild(document.createTextNode("Born: " + child.born));
-      button.addEventListener("click", function () { signIn(child); });
+      button.addEventListener("click", function () { openCard(child); });
       document.getElementById("children").appendChild(button);
     });
 
-    function signIn(child) {
+    // STEP C: SMART authorization for the chosen child.
+    function openCard(child) {
       setBusy(true);
       document.getElementById("error").textContent = "";
-      document.getElementById("status").textContent = "Opening sign-in for " + child.name + "…";
+      document.getElementById("status").textContent = "Asking for access to " + child.name + "'s record…";
 
       // Settings for the SMART Health IT sandbox. The 3 means a standalone
       // patient launch. The child's id tells the sandbox whose record to open.
+      // The 1 tells the sandbox to act as if the parent has already logged in,
+      // so it goes straight to the page that asks them to approve access.
       var launchOptions = [
         3, child.id, "", "AUTO",
-        0, 0, 0,
+        1, 0, 0,
         "", "", "", "", "", "", "",
         0, 1, ""
       ];
@@ -66,19 +102,19 @@
         + btoa(JSON.stringify(launchOptions)).replace(/=+$/g, "").replace(/\+/g, "-").replace(/\//g, "_")
         + "/fhir";
 
-      // authorize() sends the browser to the sandbox to sign in.
+      // authorize() sends the browser to the sandbox to approve access.
       FHIR.oauth2.authorize({
         // The app's public name. It is not a secret.
         clientId: "my_web_app",
         // What the app asks permission to read. launch/patient asks for the child's id.
         scope: "launch/patient openid fhirUser patient/Patient.read patient/AllergyIntolerance.read patient/Condition.read patient/MedicationRequest.read patient/Immunization.read",
-        // Where the browser returns after sign-in.
+        // Where the browser returns after approval.
         redirectUri: "index.html",
         iss: sandboxIss
       }).catch(function (error) {
         setBusy(false);
         document.getElementById("status").textContent = "";
-        document.getElementById("error").textContent = "Sign-in could not start. " + (error.message || String(error));
+        document.getElementById("error").textContent = "The card could not be opened. " + (error.message || String(error));
       });
     }
 
@@ -86,11 +122,13 @@
       document.querySelectorAll(".child").forEach(function (button) { button.disabled = busy; });
     }
 
-    // Makes the buttons work again if the user presses Back from the sign-in page.
+    // Makes the buttons work again if the user presses Back from the approval page.
     window.addEventListener("pageshow", function () {
       setBusy(false);
       document.getElementById("status").textContent = "";
+      showStep();
     });
+    showStep();
   </script>
 </body>
 </html>

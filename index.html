@@ -36,7 +36,7 @@
 
     <section id="signed-out">
       <p>Sign in to see your child's allergies, medications and vaccines. You then choose what to share.</p>
-      <p><a href="./launch.html">Choose a child and sign in</a></p>
+      <p><a href="./launch.html">Sign in as a parent</a></p>
     </section>
 
     <p id="loading" hidden>Loading the health record…</p>
@@ -107,7 +107,7 @@
         </div>
       </section>
 
-      <p><a href="./" id="sign-out">Sign out</a></p>
+      <p><a href="./launch.html" id="sign-out">Sign out</a></p>
     </div>
 
     <p id="error" class="error" role="alert" hidden></p>
@@ -132,12 +132,13 @@
     document.getElementById("sign-out").addEventListener("click", function (event) {
       event.preventDefault();
       sessionStorage.clear();
-      location.href = "./";
+      location.href = "./launch.html";
     });
 
-    // Each sign-in opens one child's record. Switching clears it and starts again.
+    // Each approval opens one child's record. Switching clears it and goes back to the choice.
     document.getElementById("switch-child").addEventListener("click", function () {
       sessionStorage.clear();
+      sessionStorage.setItem("demoParent", "yes"); // the parent stays signed in
     });
 
     // The suggested sections for each kind of recipient. The parent can change them.
