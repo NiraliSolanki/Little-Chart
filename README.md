@@ -14,7 +14,7 @@ All patient data is synthetic. Do not use this app with real health information.
 - **Launch mode:** patient standalone launch
 - **Settings to enter:** none. The app already contains the public settings it needs.
 
-1. Open the `launch.html` link above and click **Sign in as Demo Parent**. This is a demo step, so there is no password.
+1. Open the `launch.html` link above and click **Login**. The parent, Beth Sanford, is already selected. This is a demo step. The password box is already filled in and is not checked.
 2. Choose **Ossie Rodriguez**. The sandbox's **Authorize App Launch** page appears.
 3. Click **Approve**.
 4. **Success looks like this:** the Little Chart page shows "Ossie Rodriguez" and a list of allergies that includes "Allergy to peanuts".
@@ -116,7 +116,7 @@ A server can grant fewer scopes than the app requests. If it refuses a request f
 - **Secrets:** the app has no client secret or password. Access tokens stay in the browser's session storage. They are not in this repository, the shared card or the video.
 - **Read-only:** the app cannot change a health record.
 - **AI use:** AI tools helped write the code and this README.
-- **Implementation limitations:** the app works with one sandbox. The parent sign-in is a demo and checks no password. In a real system, the parent would sign in with the health organization, not with this app. The two demo children are listed in the code and are not related in the sandbox data. A real version would get the list from the health record, after checking which children the parent may see. Each approval opens one child's record, so switching children means approving access again. It has not been tested with real parents or checked by a clinician. The shared card follows the structure of an International Patient Summary, but it has not been validated against the full specification. It is not suitable for emergencies.
+- **Implementation limitations:** the app works with one sandbox. The parent sign-in is a demo and checks no password. In a real system, the parent would sign in with the health organization, not with this app. The demo parent and her two children are listed in the code. Ossie's sandbox record names Beth Sanford as her mother, but Jorge is not related to them in the sandbox data. He was added to show a parent with two children. A real version would get the list from the health record, after checking which children the parent may see. Each approval opens one child's record, so switching children means approving access again. It has not been tested with real parents or checked by a clinician. The shared card follows the structure of an International Patient Summary, but it has not been validated against the full specification. It is not suitable for emergencies.
 
 ## Requirement 6: "Kill the Clipboard" feature
 

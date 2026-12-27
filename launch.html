@@ -13,7 +13,7 @@
     .error { color: #8a1f1f; }
     .child { display: block; width: 100%; font: inherit; text-align: left; color: inherit; background: #fff; border: 1px solid #b9c3cf; border-radius: 8px; padding: 1rem; margin-top: 0.75rem; cursor: pointer; }
     .child:hover, .child:focus { background: #f2f5f8; }
-    .primary { font: inherit; padding: 0.6rem 1.1rem; cursor: pointer; }
+    .login label { display: block; font-weight: 600; margin: 1rem 0 0.3rem; } .login select, .login input { width: 100%; box-sizing: border-box; font: inherit; padding: 0.45rem 0.7rem; border: 1px solid #b9c3cf; border-radius: 4px; background: #fff; color: inherit; } .login input:disabled { background: #eef1f4; } .login hr { border: 0; border-top: 1px solid #dde3e9; margin: 1.25rem 0; } .login button { display: block; margin: 0 auto; font: inherit; color: #fff; background: #2f7d32; border: 1px solid #276a2a; border-radius: 4px; padding: 0.45rem 1.4rem; cursor: pointer; }
     [hidden] { display: none !important; }
     .child strong { display: block; font-size: 1.1rem; }
   </style>
@@ -23,22 +23,22 @@
     <h1>Little Chart</h1>
     <p class="muted">Your child's key health information, ready to share with a school, daycare or caregiver.</p>
 
-    <section id="parent-step">
-      <h2>Parent sign-in</h2>
-      <p>Sign in to see your children's cards.</p>
-      <p><button id="parent-sign-in" class="primary" type="button">Sign in as Demo Parent</button></p>
-      <p class="muted">This is a demo sign-in. There is no real account, and no password is checked.</p>
+    <section id="parent-step" class="login">
+      <h2>Parent Login</h2><hr>
+      <label for="parent">Parent</label><select id="parent"><option>Beth Sanford</option></select>
+      <label for="password">Password</label><input id="password" type="password" value="demo-only" disabled>
+      <hr><button id="parent-sign-in" type="button">Login</button>
     </section>
 
     <section id="child-step" hidden>
-      <p class="muted">Signed in as Demo Parent. <a href="./launch.html" id="parent-sign-out">Sign out</a></p>
+      <p class="muted">Signed in as Beth Sanford. <a href="./launch.html" id="parent-sign-out">Sign out</a></p>
       <h2 id="child-title" tabindex="-1">Whose card do you want to open?</h2>
       <div id="children"></div>
     </section>
 
     <p id="status" role="status"></p>
     <p id="error" class="error" role="alert"></p>
-    <p class="muted">Demo family: both children are synthetic (made-up) sandbox patients.</p>
+    <p class="muted"><strong>Demo only:</strong> this login is for demonstration. There is no real account, and no password is checked. Beth and both children are synthetic (made-up) people.</p>
   </main>
   <script>
     // STEP A: the demo parent sign-in. It only remembers that the button was
