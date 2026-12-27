@@ -4,7 +4,7 @@ Little Chart is a patient-facing SMART on FHIR app. A parent signs in, chooses a
 
 - **App (start here):** https://niralisolanki.github.io/Little-Chart/launch.html
 - **Source code:** https://github.com/NiraliSolanki/Little-Chart
-- **Demo video:** ADD-YOUR-YOUTUBE-LINK
+- **Demo video:** http://youtube.com/watch?v=sBsqngby73M
 
 All patient data is synthetic. Do not use this app with real health information.
 
